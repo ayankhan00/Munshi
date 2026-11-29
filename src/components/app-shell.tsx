@@ -62,6 +62,7 @@ export default function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const chatPage = pathname === "/assistant";
   const [me, setMe] = useState<Me | null>(user ?? null);
   const [open, setOpen] = useState(false);
 
@@ -134,7 +135,12 @@ export default function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      className={cn(
+        "bg-background",
+        chatPage ? "flex h-dvh flex-col overflow-hidden" : "min-h-screen",
+      )}
+    >
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card md:flex print:hidden">
         <div className="flex h-16 items-center gap-2 border-b border-border px-5">
@@ -167,8 +173,18 @@ export default function AppShell({
         </div>
       ) : null}
 
-      <main className="md:pl-64 print:pl-0">
-        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 print:max-w-none print:px-0 print:py-0">
+      <main
+        className={cn(
+          "md:pl-64 print:pl-0",
+          chatPage && "min-h-0 flex-1 overflow-hidden",
+        )}
+      >
+        <div
+          className={cn(
+            "mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 print:max-w-none print:px-0 print:py-0",
+            chatPage && "h-full overflow-hidden",
+          )}
+        >
           {children}
         </div>
       </main>

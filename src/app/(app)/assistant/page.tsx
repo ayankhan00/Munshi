@@ -578,7 +578,7 @@ export default function AssistantPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] flex-col space-y-4">
+    <div className="flex h-full min-h-0 flex-col space-y-4">
       <PageHeader
         title="AI Assistant"
         description="Ask in plain English (or Urdu) to log money, check balances, create tasks and set reminders. Tap the mic and speak (tap again to stop), e.g. 2750 on burgers."
@@ -685,7 +685,11 @@ export default function AssistantPage() {
         </Card>
 
         <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-4 overflow-y-auto p-5" role="log" aria-live="polite">
+          <div
+            className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5"
+            role="log"
+            aria-live="polite"
+          >
             {bootstrapping ? (
               <LoadingState label="Loading your conversation..." />
             ) : messages.length === 0 ? (
