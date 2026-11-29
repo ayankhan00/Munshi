@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HIDEABLE_PAGE_KEYS } from "@/lib/navigation";
 
 export const emailSchema = z
   .string()
@@ -155,6 +156,7 @@ export const settingsSchema = z
     quietHoursStart: z.number().int().min(0).max(23).nullable().optional(),
     quietHoursEnd: z.number().int().min(0).max(23).nullable().optional(),
     theme: z.enum(["system", "light", "dark"]).optional(),
+    hiddenPages: z.array(z.enum([...HIDEABLE_PAGE_KEYS])).optional(),
   })
   .strict();
 

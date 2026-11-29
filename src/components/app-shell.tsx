@@ -20,6 +20,7 @@ import {
   Landmark,
   Tags,
   Bell,
+  type LucideIcon,
 } from "lucide-react";
 import { api, clearCache } from "@/lib/client-api";
 import {
@@ -29,19 +30,25 @@ import {
   setStoredTheme,
 } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { normalizeHiddenPages, type HideablePageKey } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-const NAV = [
+const NAV: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  key?: HideablePageKey;
+}[] = [
   { href: "/assistant", label: "AI Assistant", icon: Sparkles },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
-  { href: "/accounts", label: "Accounts", icon: Landmark },
-  { href: "/categories", label: "Categories", icon: Tags },
-  { href: "/recurring", label: "Recurring", icon: Repeat },
-  { href: "/budgets", label: "Budgets", icon: PiggyBank },
-  { href: "/tasks", label: "Tasks", icon: ListTodo },
-  { href: "/calendar", label: "Reminders", icon: BellRing },
+  { href: "/accounts", label: "Accounts", icon: Landmark, key: "accounts" },
+  { href: "/categories", label: "Categories", icon: Tags, key: "categories" },
+  { href: "/recurring", label: "Recurring", icon: Repeat, key: "recurring" },
+  { href: "/budgets", label: "Budgets", icon: PiggyBank, key: "budgets" },
+  { href: "/tasks", label: "Tasks", icon: ListTodo, key: "tasks" },
+  { href: "/calendar", label: "Reminders", icon: BellRing, key: "reminders" },
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
@@ -51,6 +58,7 @@ interface Me {
   email: string;
   name?: string | null;
   theme?: string;
+  hiddenPages?: string[];
 }
 
 export default function AppShell({
@@ -95,9 +103,11 @@ export default function AppShell({
     }
   }
 
+  const hiddenPages = normalizeHiddenPages(user?.hiddenPages ?? me?.hiddenPages ?? []);
+
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 px-3">
-      {NAV.map(({ href, label, icon: Icon }) => {
+      {NAV.filter(({ key }) => !key || !hiddenPages.includes(key)).map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link

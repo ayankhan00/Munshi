@@ -25,6 +25,7 @@ export async function GET() {
         quietHoursStart: true,
         quietHoursEnd: true,
         theme: true,
+        hiddenPages: true,
         demoMode: true,
         lastLoginAt: true,
       },

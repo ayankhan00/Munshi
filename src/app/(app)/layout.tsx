@@ -10,7 +10,14 @@ export default async function AppLayout({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   return (
-    <AppShell user={{ name: user.name, email: user.email, theme: user.theme }}>
+    <AppShell
+      user={{
+        name: user.name,
+        email: user.email,
+        theme: user.theme,
+        hiddenPages: user.hiddenPages,
+      }}
+    >
       {children}
     </AppShell>
   );
