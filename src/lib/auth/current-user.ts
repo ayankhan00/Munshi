@@ -20,6 +20,7 @@ export type SessionUser = {
   quietHoursStart: number | null;
   quietHoursEnd: number | null;
   theme: string;
+  hiddenPages: string[];
   demoMode: boolean;
 };
 
@@ -46,6 +47,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
       quietHoursStart: true,
       quietHoursEnd: true,
       theme: true,
+      hiddenPages: true,
       demoMode: true,
     },
   });

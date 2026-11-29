@@ -17,6 +17,12 @@ import {
   getPushStatus,
   type PushStatus,
 } from "@/lib/push-client";
+import {
+  HIDEABLE_PAGES,
+  isFocusMode,
+  normalizeHiddenPages,
+  type HideablePageKey,
+} from "@/lib/navigation";
 
 interface Me {
   id: string;
@@ -33,6 +39,7 @@ interface Me {
   quietHoursStart: number | null;
   quietHoursEnd: number | null;
   theme: string;
+  hiddenPages: string[];
   lastLoginAt?: string | null;
 }
 
@@ -71,6 +78,7 @@ export default function SettingsPage() {
     quietHoursEnd: 7,
   });
   const [quietEnabled, setQuietEnabled] = useState(false);
+  const [hiddenPages, setHiddenPages] = useState<HideablePageKey[]>([]);
   const [pw, setPw] = useState({ currentPassword: "", newPassword: "" });
   const [pushStatus, setPushStatus] = useState<PushStatus | "loading">("loading");
   const [pushBusy, setPushBusy] = useState(false);
@@ -83,6 +91,7 @@ export default function SettingsPage() {
       try {
         const data = await api<Me>("/api/me");
         setMe(data);
+        setHiddenPages(normalizeHiddenPages(data.hiddenPages));
         setForm({
           name: data.name ?? "",
           currency: data.currency,
@@ -185,6 +194,23 @@ export default function SettingsPage() {
       setMessage("Profile saved.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleNavigationSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await api("/api/me", {
+        method: "PUT",
+        body: JSON.stringify({ hiddenPages }),
+      });
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save navigation");
     } finally {
       setSaving(false);
     }
@@ -452,6 +478,54 @@ export default function SettingsPage() {
               {message ? (
                 <p className="text-sm text-emerald-600" role="status">{message}</p>
               ) : null}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Navigation</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleNavigationSubmit} className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Hide pages from the sidebar. Direct links and assistant actions still work.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                setHiddenPages(
+                  isFocusMode(hiddenPages) ? [] : HIDEABLE_PAGES.map(({ key }) => key),
+                )
+              }
+            >
+              {isFocusMode(hiddenPages) ? "Show all pages" : "Focus mode"}
+            </Button>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {HIDEABLE_PAGES.map(({ key, label }) => (
+                <label key={key} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={hiddenPages.includes(key)}
+                    onChange={(e) =>
+                      setHiddenPages((current) =>
+                        e.target.checked
+                          ? [...current, key]
+                          : current.filter((item) => item !== key),
+                      )
+                    }
+                    className="h-4 w-4 accent-primary"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <div className="space-y-2">
+              <Button type="submit" disabled={saving}>
+                {saving ? "Saving..." : "Save navigation"}
+              </Button>
             </div>
           </form>
         </CardContent>
