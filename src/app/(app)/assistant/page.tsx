@@ -275,6 +275,8 @@ export default function AssistantPage() {
   const [showHistory, setShowHistory] = useState(false);
   const [bootstrapping, setBootstrapping] = useState(true);
   const logRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const stickToBottomRef = useRef(true);
   const sendingRef = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -286,10 +288,37 @@ export default function AssistantPage() {
   const recordingRef = useRef(false);
   const cleanupRef = useRef<() => void>(() => {});
 
+  // Keep the newest message in view without scrolling the page. Messages can
+  // grow after paint (tables, fonts), so keep following them until the reader
+  // scrolls up.
   useEffect(() => {
     const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
+    if (!log) return;
+    stickToBottomRef.current = true;
+    log.scrollTop = log.scrollHeight;
   }, [messages, loading, bootstrapping]);
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (!log) return;
+    const onScroll = () => {
+      stickToBottomRef.current =
+        log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    };
+    log.addEventListener("scroll", onScroll, { passive: true });
+    return () => log.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const log = logRef.current;
+    const content = contentRef.current;
+    if (!log || !content) return;
+    const observer = new ResizeObserver(() => {
+      if (stickToBottomRef.current) log.scrollTop = log.scrollHeight;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const AudioCtor =
@@ -729,10 +758,11 @@ export default function AssistantPage() {
         <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div
             ref={logRef}
-            className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5"
+            className="min-h-0 flex-1 overflow-y-auto p-5"
             role="log"
             aria-live="polite"
           >
+            <div ref={contentRef} className="space-y-4">
             {bootstrapping ? (
               <LoadingState label="Loading your conversation..." />
             ) : messages.length === 0 ? (
@@ -811,6 +841,7 @@ export default function AssistantPage() {
                 Thinking...
               </div>
             ) : null}
+            </div>
           </div>
 
           <div className="border-t border-border">
