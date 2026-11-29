@@ -91,7 +91,7 @@ function AssistantHelp() {
       {open ? (
         <span
           role="tooltip"
-          className="absolute left-0 top-full z-40 mt-2 w-64 rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-muted-foreground shadow-lg"
+          className="absolute left-1/2 top-full z-20 mt-2 w-64 -translate-x-1/2 rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-muted-foreground shadow-lg"
         >
           {HELP_TEXT}
         </span>
@@ -677,15 +677,15 @@ export default function AssistantPage() {
           <button
             type="button"
             aria-label="Close history"
-            className="fixed inset-0 z-30 bg-black/50 md:hidden"
+            className="fixed inset-x-0 bottom-0 top-14 z-20 bg-black/50 md:hidden"
             onClick={() => setShowHistory(false)}
           />
         ) : null}
 
         <Card
           className={cn(
-            "z-40 w-64 shrink-0 flex-col overflow-hidden p-0",
-            "fixed inset-y-4 left-4 md:static",
+            "z-20 w-64 shrink-0 flex-col overflow-hidden p-0",
+            "fixed bottom-0 left-0 top-14 rounded-none md:static md:rounded-lg",
             showHistory ? "flex" : "hidden md:flex",
           )}
         >

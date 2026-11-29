@@ -167,7 +167,7 @@ export default function AppShell({
       </aside>
 
       {/* Mobile header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card px-4 md:hidden print:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-card px-4 md:hidden print:hidden">
         <div className="flex items-center gap-2">
           <Wallet className="h-5 w-5" />
           <span className="font-semibold">Munshi</span>
@@ -180,7 +180,7 @@ export default function AppShell({
 
       {/* Mobile drawer */}
       {open ? (
-        <div className="fixed inset-0 z-20 md:hidden">
+        <div className="fixed inset-0 z-30 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-hidden border-r border-border bg-card pt-14">
             <div className="min-h-0 flex-1 overflow-y-auto py-4">{nav}</div>
