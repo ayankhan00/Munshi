@@ -41,16 +41,21 @@ const NAV: {
   key?: HideablePageKey;
 }[] = [
   { href: "/assistant", label: "AI Assistant", icon: Sparkles },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
+  {
+    href: "/transactions",
+    label: "Transactions",
+    icon: ArrowLeftRight,
+    key: "transactions",
+  },
   { href: "/accounts", label: "Accounts", icon: Landmark, key: "accounts" },
   { href: "/categories", label: "Categories", icon: Tags, key: "categories" },
   { href: "/recurring", label: "Recurring", icon: Repeat, key: "recurring" },
   { href: "/budgets", label: "Budgets", icon: PiggyBank, key: "budgets" },
   { href: "/tasks", label: "Tasks", icon: ListTodo, key: "tasks" },
   { href: "/calendar", label: "Reminders", icon: BellRing, key: "reminders" },
-  { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
+  { href: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
+  { href: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
@@ -129,7 +134,7 @@ export default function AppShell({
   );
 
   const footer = (
-    <div className="border-t border-border p-3">
+    <div className="shrink-0 border-t border-border p-3">
       <div className="mb-3 flex items-center justify-between px-1">
         <span className="text-xs text-muted-foreground">Theme</span>
         <ThemeToggle initial={me?.theme} />
@@ -157,7 +162,7 @@ export default function AppShell({
           <Wallet className="h-5 w-5" />
           <span className="font-semibold">Munshi</span>
         </div>
-        <div className="py-4">{nav}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto py-4">{nav}</div>
         {footer}
       </aside>
 
@@ -167,8 +172,9 @@ export default function AppShell({
           <Wallet className="h-5 w-5" />
           <span className="font-semibold">Munshi</span>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Menu" onClick={() => setOpen((v) => !v)}>
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        <Button variant="ghost" size="sm" aria-label="Menu" onClick={() => setOpen((v) => !v)}>
+          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          {open ? "Close" : "Menu"}
         </Button>
       </header>
 
@@ -176,8 +182,8 @@ export default function AppShell({
       {open ? (
         <div className="fixed inset-0 z-20 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-y-auto border-r border-border bg-card pt-14">
-            <div className="py-4">{nav}</div>
+          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-hidden border-r border-border bg-card pt-14">
+            <div className="min-h-0 flex-1 overflow-y-auto py-4">{nav}</div>
             {footer}
           </aside>
         </div>

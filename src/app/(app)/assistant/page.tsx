@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Bot,
   History,
+  Info,
   Mic,
   MicOff,
   Plus,
@@ -62,6 +63,42 @@ const SUGGESTIONS = [
   "Add task pay electricity bill by tomorrow",
   "Remind me to call mom at 6pm tomorrow",
 ];
+
+const HELP_TEXT =
+  "Ask in English or Urdu to log spending, check balances, create tasks and reminders. Tap the mic to speak.";
+
+function AssistantHelp() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <span
+      className="relative inline-flex"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label="Assistant help"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
+        className="rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Info className="h-4 w-4" />
+      </button>
+      {open ? (
+        <span
+          role="tooltip"
+          className="absolute left-0 top-full z-40 mt-2 w-64 rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-muted-foreground shadow-lg"
+        >
+          {HELP_TEXT}
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 const MUTATION_LINKS: Record<string, { href: string; label: string }> = {
   transaction: { href: "/transactions", label: "View transactions" },
@@ -237,7 +274,9 @@ export default function AssistantPage() {
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [bootstrapping, setBootstrapping] = useState(true);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const stickToBottomRef = useRef(true);
   const sendingRef = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -249,9 +288,37 @@ export default function AssistantPage() {
   const recordingRef = useRef(false);
   const cleanupRef = useRef<() => void>(() => {});
 
+  // Keep the newest message in view without scrolling the page. Messages can
+  // grow after paint (tables, fonts), so keep following them until the reader
+  // scrolls up.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
+    const log = logRef.current;
+    if (!log) return;
+    stickToBottomRef.current = true;
+    log.scrollTop = log.scrollHeight;
+  }, [messages, loading, bootstrapping]);
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (!log) return;
+    const onScroll = () => {
+      stickToBottomRef.current =
+        log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    };
+    log.addEventListener("scroll", onScroll, { passive: true });
+    return () => log.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const log = logRef.current;
+    const content = contentRef.current;
+    if (!log || !content) return;
+    const observer = new ResizeObserver(() => {
+      if (stickToBottomRef.current) log.scrollTop = log.scrollHeight;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const AudioCtor =
@@ -580,8 +647,12 @@ export default function AssistantPage() {
   return (
     <div className="flex h-full min-h-0 flex-col space-y-4">
       <PageHeader
-        title="AI Assistant"
-        description="Ask in plain English (or Urdu) to log money, check balances, create tasks and set reminders. Tap the mic and speak (tap again to stop), e.g. 2750 on burgers."
+        title={
+          <span className="inline-flex items-center gap-2">
+            AI Assistant
+            <AssistantHelp />
+          </span>
+        }
       >
         <Button
           type="button"
@@ -591,7 +662,7 @@ export default function AssistantPage() {
           onClick={() => setShowHistory(true)}
         >
           <History className="h-4 w-4" />
-          History
+          Chats
         </Button>
         {sessionId && messages.length > 0 ? (
           <Badge tone={usingGemini ? "success" : "muted"}>
@@ -686,10 +757,12 @@ export default function AssistantPage() {
 
         <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div
-            className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5"
+            ref={logRef}
+            className="min-h-0 flex-1 overflow-y-auto p-5"
             role="log"
             aria-live="polite"
           >
+            <div ref={contentRef} className="space-y-4">
             {bootstrapping ? (
               <LoadingState label="Loading your conversation..." />
             ) : messages.length === 0 ? (
@@ -768,7 +841,7 @@ export default function AssistantPage() {
                 Thinking...
               </div>
             ) : null}
-            <div ref={bottomRef} />
+            </div>
           </div>
 
           <div className="border-t border-border">
