@@ -490,7 +490,8 @@ export default function SettingsPage() {
         <CardContent>
           <form onSubmit={handleNavigationSubmit} className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Hide pages from the sidebar. Direct links and assistant actions still work.
+              Hide pages from the sidebar. Extras start hidden; direct links and assistant
+              actions still work.
             </p>
             <Button
               type="button"

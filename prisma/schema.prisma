@@ -38,7 +38,7 @@ model User {
 
   // UI
   theme                 String   @default("system")
-  hiddenPages           String[] @default([])
+  hiddenPages           String[] @default(["accounts", "categories", "recurring", "budgets", "tasks", "reminders", "notifications"])
 
   accounts              Account[]
   categories            Category[]

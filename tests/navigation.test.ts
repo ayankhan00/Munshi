@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  DEFAULT_HIDDEN_PAGES,
   HIDEABLE_PAGE_KEYS,
   isFocusMode,
   normalizeHiddenPages,
@@ -14,9 +15,24 @@ describe("navigation visibility", () => {
     ]);
   });
 
+  it("hides extra pages by default but keeps core pages visible", () => {
+    expect(DEFAULT_HIDDEN_PAGES).toEqual([
+      "accounts",
+      "categories",
+      "recurring",
+      "budgets",
+      "tasks",
+      "reminders",
+      "notifications",
+    ]);
+    expect(DEFAULT_HIDDEN_PAGES).not.toContain("dashboard");
+    expect(DEFAULT_HIDDEN_PAGES).not.toContain("transactions");
+    expect(DEFAULT_HIDDEN_PAGES).not.toContain("reports");
+  });
+
   it("detects focus mode only when every hideable page is hidden", () => {
     expect(isFocusMode(HIDEABLE_PAGE_KEYS)).toBe(true);
-    expect(isFocusMode(["accounts"])).toBe(false);
+    expect(isFocusMode(DEFAULT_HIDDEN_PAGES)).toBe(false);
   });
 
   it("validates hidden pages through the settings schema", () => {
